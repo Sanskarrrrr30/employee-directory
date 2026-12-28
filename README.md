@@ -1,112 +1,39 @@
-# Employee Directory Application
+# Employee Directory
 
-## 📖 Project Overview
+A small full-stack app to view, search, add and edit employee records. Built with React, Node.js, Express and MongoDB as a practice project.
 
-The Employee Directory Application is a full-stack web application designed to manage employee records efficiently. The application allows users to view, search, add, and edit employee details through a responsive and user-friendly interface.
+![Employee Directory with the add form, search box and employee cards](docs/screenshot.png)
 
----
+## What it does
 
-## 🎯 Features
+- Shows every employee as a card
+- Searches by name or department as you type
+- Adds a new employee, or edits an existing one
+- Shows a clear message when something goes wrong, such as the server being off
 
-- Display list of employees
-- Search employees by name or department
-- Add new employee details
-- Edit existing employee information
-- Responsive and clean UI design
-- Proper modular file structure
-- Backend API integration with database
+## Run it on your computer
 
----
+You need [Node.js](https://nodejs.org) 20.19 or newer and [MongoDB](https://www.mongodb.com/try/download/community) running on your computer (or a free MongoDB Atlas database).
 
-## 🛠 Tech Stack
-
-### Frontend
-
-- React.js
-- Tailwind CSS
-- Axios
-
-### Backend
-
-- Node.js
-- Express.js
-
-### Database
-
-- MongoDB (Mongoose)
-
----
-
-## 📁 Project Structure
-
-```
-employee-directory
-│
-├── backend
-│   ├── config         # Database configuration
-│   ├── controllers    # Business logic
-│   ├── models         # Database schemas
-│   ├── routes         # API routes
-│   ├── server.js      # Entry point for backend
-│   └── package.json
-│
-├── frontend
-│   ├── public
-│   ├── src
-│   │   ├── components # Reusable UI components
-│   │   ├── pages      # Page-level views
-│   │   ├── services   # API calls and data handling
-│   │   ├── utils      # Helper functions
-│   │   ├── assets     # Styles or static resources
-│   │   ├── App.js
-│   │   └── index.js
-│   └── package.json
-│
-└── README.md
-```
-
----
-
-## ⚙️ Installation and Setup
-
-### Step 1: Clone Repository
+**1. Get the code**
 
 ```bash
-git clone https://github.com/Sanskarrrrr30/employee-directory
+git clone https://github.com/Sanskarrrrr30/employee-directory.git
 cd employee-directory
 ```
 
----
-
-### Step 2: Backend Setup
-
-Navigate to backend folder:
+**2. Start the backend**
 
 ```bash
 cd backend
 npm install
-```
-
-Create a `.env` file inside backend folder and add:
-
-```env
-MONGO_URI=your_mongodb_connection_string
-```
-
-Start backend server:
-
-```bash
+cp .env.example .env
 npm start
 ```
 
-Backend runs on:
-http://localhost:5000
+If you use Atlas, put your own address in `.env` as `MONGO_URI`. The backend runs on http://localhost:5000. On a Mac, AirPlay may already use port 5000; change `PORT` in `.env` and set `REACT_APP_API_URL` for the frontend.
 
----
-
-### Step 3: Frontend Setup
-
-Open new terminal and navigate to frontend folder:
+**3. Start the frontend** in a second terminal, from the project folder
 
 ```bash
 cd frontend
@@ -114,27 +41,33 @@ npm install
 npm start
 ```
 
-Frontend runs on:
-http://localhost:3000
+Open http://localhost:3000.
 
----
+## API
 
-## 🔍 API Endpoints
+| Method | Address | What it does |
+| --- | --- | --- |
+| GET | `/api/employees` | List all employees |
+| POST | `/api/employees` | Add an employee (`name`, `role`, `department`) |
+| PUT | `/api/employees/:id` | Update an employee |
 
-| Method | Endpoint           | Description         |
-| ------ | ------------------ | ------------------- |
-| GET    | /api/employees     | Fetch all employees |
-| POST   | /api/employees     | Add new employee    |
-| PUT    | /api/employees/:id | Update employee     |
+Missing fields or a wrong id return `400`, and an unknown employee returns `404`.
 
----
+## Folders
 
-## 📸 Application Workflow
+```
+backend/
+  config/        database connection
+  controllers/   what each API address does
+  models/        the employee record
+  routes/        API addresses
+  server.js      starts the server and handles errors
+frontend/src/
+  components/    search box, form, cards and list
+  pages/         the home page
+  services/      calls to the API
+```
 
-1. User opens application
-2. Employee list is fetched from backend
-3. User can search employees
-4. User can add or edit employee data
-5. Data is stored in MongoDB database
+## Limits
 
----
+There is no login and no delete button, so run it only on your own computer.

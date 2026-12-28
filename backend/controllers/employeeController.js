@@ -1,5 +1,8 @@
 const Employee = require("../models/Employee");
 
+// Only these fields can be set from a request
+const pickFields = ({ name, role, department } = {}) => ({ name, role, department });
+
 /**
  * Fetching all employees
  */
@@ -12,9 +15,9 @@ exports.getEmployees = async (req, res) => {
  * Adding new employee
  */
 exports.addEmployee = async (req, res) => {
-    const employee = new Employee(req.body);
+    const employee = new Employee(pickFields(req.body));
     const savedEmployee = await employee.save();
-    res.json(savedEmployee);
+    res.status(201).json(savedEmployee);
 };
 
 /**
@@ -23,8 +26,11 @@ exports.addEmployee = async (req, res) => {
 exports.updateEmployee = async (req, res) => {
     const updatedEmployee = await Employee.findByIdAndUpdate(
         req.params.id,
-        req.body,
-        { new: true }
+        pickFields(req.body),
+        { returnDocument: "after", runValidators: true }
     );
+    if (!updatedEmployee) {
+        return res.status(404).json({ message: "Employee not found" });
+    }
     res.json(updatedEmployee);
 };

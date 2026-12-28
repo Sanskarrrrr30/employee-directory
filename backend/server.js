@@ -4,7 +4,6 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 
 dotenv.config(); // Load environment variables from .env file
-connectDB(); // Connect to database
 
 const app = express(); // Create express application
 
@@ -15,9 +14,26 @@ app.use(express.json());
 // Employee routes
 app.use("/api/employees", require("./routes/employeeRoutes"));
 
-const PORT = 5000;
+// Send errors as JSON. Express passes errors from async routes here
+app.use((err, req, res, next) => {
+    if (err.name === "ValidationError") {
+        return res.status(400).json({ message: "Name, role and department are required" });
+    }
+    if (err.name === "CastError") {
+        return res.status(400).json({ message: "Invalid employee id or value" });
+    }
+    if (err.type === "entity.parse.failed") {
+        return res.status(400).json({ message: "Invalid JSON" });
+    }
+    console.error(err);
+    res.status(500).json({ message: "Something went wrong" });
+});
 
-// Start the server
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+const PORT = process.env.PORT || 5000;
+
+// Start the server once the database is connected
+connectDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
 });

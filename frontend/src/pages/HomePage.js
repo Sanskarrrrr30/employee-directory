@@ -20,11 +20,18 @@ const HomePage = () => {
     const [searchTerm, setSearchTerm] = useState("");
     // State to store selected employee
     const [selectedEmployee, setSelectedEmployee] = useState(null);
+    // State to store the message shown when a request fails
+    const [error, setError] = useState("");
 
     // Function to load employees
     const loadEmployees = async () => {
-    const res = await fetchEmployees();
-    setEmployees(res.data);
+    try {
+        const res = await fetchEmployees();
+        setEmployees(res.data);
+        setError("");
+    } catch {
+        setError("Could not load employees. Is the backend running?");
+    }
     };
 
     // Effect to load employees
@@ -34,13 +41,19 @@ const HomePage = () => {
 
     // Function to handle form submission
     const handleSubmit = async (data) => {
-    if (data._id) {
-        await editEmployee(data._id, data);
-    } else {
-        await createEmployee(data);
+    try {
+        if (data._id) {
+            await editEmployee(data._id, data);
+        } else {
+            await createEmployee(data);
+        }
+    } catch (err) {
+        setError(err.response?.data?.message || "Could not save. Please try again.");
+        return false;
     }
     setSelectedEmployee(null);
     loadEmployees();
+    return true;
     };
 
     // Function to filter employees
@@ -67,9 +80,16 @@ const HomePage = () => {
                 <EmployeeForm
                 selectedEmployee={selectedEmployee}
                 onSubmit={handleSubmit}
+                onCancel={() => setSelectedEmployee(null)}
                 />
             </div>
     
+            {error && (
+                <p role="alert" className="bg-red-50 text-red-700 p-4 rounded-lg">
+                    {error}
+                </p>
+            )}
+
             <EmployeeList
                 employees={filteredEmployees}
                 onEdit={setSelectedEmployee}
